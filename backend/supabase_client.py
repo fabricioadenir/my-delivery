@@ -51,11 +51,13 @@ class SupabaseClient:
     async def request(self, method: str, path: str, token: Optional[str] = None, **options: Any) -> Any:
         """Call Supabase and return the decoded JSON body, or None when empty.
 
-        Options: json, params, content, prefer, content_type.
+        Options: json, params, content, prefer, content_type, cache_control.
         """
         if not self._config.is_ready():
             raise SupabaseError(500, "O backend não tem a ligação ao Supabase configurada.")
         headers = self._headers(token, options.get("prefer"), options.get("content_type", "application/json"))
+        if options.get("cache_control"):
+            headers["cache-control"] = options["cache_control"]
         async with httpx.AsyncClient(timeout=self._config.timeout_seconds) as client:
             response = await client.request(
                 method, self._config.supabase_url + path, headers=headers,

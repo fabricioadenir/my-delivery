@@ -109,5 +109,7 @@ class PhotoRepository:
 
     async def upload(self, name: str, raw: bytes, mime: str, token: str) -> str:
         """Upload a photo and return its public URL."""
-        await self._client.request("POST", self._client.upload_path(name), token, content=raw, content_type=mime)
+        # Cada foto tem nome único e nunca muda: o telemóvel pode guardá-la um ano (poupa tráfego do Supabase).
+        await self._client.request("POST", self._client.upload_path(name), token, content=raw, content_type=mime,
+                                   cache_control="max-age=31536000")
         return self._client.public_file_url(name)

@@ -1,0 +1,39 @@
+# Versões leves das fotos dos produtos (ver scripts/fotos_otimizar.py).
+# De 2 em 2 horas procura fotos novas no menu e, se houver, grava-as em public/fotos/ (a Vercel publica sozinha).
+name: Fotos leves
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - scripts/fotos_otimizar.py
+      - .github/workflows/fotos.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fotos
+  cancel-in-progress: false
+
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pillow>=10,<12"
+      - run: python scripts/fotos_otimizar.py
+      - name: Gravar fotos novas
+        run: |
+          git add public/fotos
+          if git diff --cached --quiet; then echo "Sem fotos novas."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Fotos leves: versões WebP das fotos novas"
+          git push
