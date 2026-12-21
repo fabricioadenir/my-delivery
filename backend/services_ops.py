@@ -4,7 +4,7 @@ import re
 
 from backend.repositories import TableRepository
 from backend.schemas import CredentialsIn
-from backend.schemas_ops import UUID_PATTERN, VatIn
+from backend.schemas_ops import UUID_PATTERN, CustomerAddressIn, VatIn
 from backend.services_public import AUTH_MESSAGES
 from backend.supabase_client import SupabaseClient, SupabaseError
 
@@ -62,6 +62,12 @@ class OperationsService:
     async def customers_overview(self, token: str) -> list:
         """Return each customer (grouped by phone number) with totals, preferences and order history."""
         return await self._tables.rpc("customers_overview", {}, token) or []
+
+    async def customer_address(self, body: CustomerAddressIn, token: str) -> dict:
+        """Correct the address of a customer; it is saved on their latest order (the one the admin shows)."""
+        return await self._tables.rpc("customer_update_address", {
+            "p_phone": body.phone, "p_street": body.street.strip(), "p_locality": body.locality.strip(),
+            "p_reference": (body.reference or "").strip() or None}, token)
 
     async def report(self, start: str, end: str, token: str) -> dict:
         """Return orders, products sold and expenses of a period, ready to export."""
