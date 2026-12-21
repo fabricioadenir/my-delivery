@@ -1,5 +1,5 @@
 """Pydantic schemas for sessions, VAT settings and order tracking."""
-from typing import Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -23,3 +23,12 @@ class TrackingIn(BaseModel):
     """Order ids a customer wants to follow."""
 
     ids: list[str] = Field(min_length=1, max_length=20)
+
+
+class CustomerAddressIn(BaseModel):
+    """Corrected address of a customer (saved on the customer's latest order)."""
+
+    phone: str = Field(min_length=6, max_length=30)
+    street: str = Field(min_length=1, max_length=200)
+    locality: str = Field(min_length=1, max_length=120)
+    reference: Optional[str] = Field(default=None, max_length=300)

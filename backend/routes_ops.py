@@ -5,7 +5,7 @@ from backend.container import container
 from backend.routes_admin import staff_token
 from backend.schemas import CredentialsIn
 from backend.schemas_finance import DATE_PATTERN
-from backend.schemas_ops import RefreshIn, TrackingIn, VatIn
+from backend.schemas_ops import CustomerAddressIn, RefreshIn, TrackingIn, VatIn
 
 public_router = APIRouter(prefix="/api")
 admin_router = APIRouter(prefix="/api/admin")
@@ -48,6 +48,12 @@ async def customers(token: str = Depends(staff_token)) -> list:
 async def customers_overview(token: str = Depends(staff_token)) -> list:
     """Return every customer grouped by phone, with history, preferences and saved-data status."""
     return await container.operations.customers_overview(token)
+
+
+@admin_router.put("/customers/address")
+async def customer_address(body: CustomerAddressIn, token: str = Depends(staff_token)) -> dict:
+    """Correct a customer's address (it is saved on their latest order)."""
+    return await container.operations.customer_address(body, token)
 
 
 @admin_router.get("/reports")
