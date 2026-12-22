@@ -66,8 +66,8 @@ function impTalaoPdf(doc, p, x0, w, y, via, papel, desenhar) {
   sep();
   fonte(17, true); y += lh(17 * k);
   if (desenhar) {
-    const n = "N.º " + p.number; doc.text(impTxt(n), x0, y - lh(17 * k) * 0.22);
-    if (p.public_code) { const wN = doc.getTextWidth(impTxt(n)); fonte(11, true); doc.text(impTxt(" · " + p.public_code), x0 + wN, y - lh(17 * k) * 0.22); }
+    // Só o código que o cliente recebeu; o n.º sequencial (quantos pedidos a loja já teve) nunca vai para o papel.
+    const n = p.public_code ? "Pedido " + p.public_code : "Pedido"; doc.text(impTxt(n), x0, y - lh(17 * k) * 0.22);
   }
   const origem = p.channel && p.channel !== "site" ? ((typeof ORIGENS !== "undefined" && ORIGENS[p.channel]) || p.channel) : "Site";
   linha("Recebido " + fmtData(p.created_at) + " · " + origem, 8.5);
@@ -141,7 +141,7 @@ async function impGerarPdf(p) {
       impTalaoPdf(pdf, p, (papel - larg) / 2, larg, 3, v, pref.papel, true);
     });
   }
-  return new File([pdf.output("blob")], `pedido-${p.number}${p.public_code ? "-" + p.public_code : ""}.pdf`, { type: "application/pdf" });
+  return new File([pdf.output("blob")], `pedido-${p.public_code || "sem-codigo"}.pdf`, { type: "application/pdf" });
 }
 
 /* ---------- talão em imagem ----------
@@ -206,7 +206,7 @@ async function impGerarImagem(p) {
     c = ct; void cm;
   }
   const blob = await new Promise(ok => c.toBlob(ok, "image/png"));
-  return new File([blob], `pedido-${p.number}${p.public_code ? "-" + p.public_code : ""}.png`, { type: "image/png" });
+  return new File([blob], `pedido-${p.public_code || "sem-codigo"}.png`, { type: "image/png" });
 }
 
 /** Abre a partilha do telemóvel com o ficheiro; no computador descarrega-o. */

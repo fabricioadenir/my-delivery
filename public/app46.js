@@ -1,6 +1,6 @@
 /* ---------- imprimir o pedido (talão de cozinha / entrega) ----------
  * Gestão → cartão do pedido → "Imprimir". Abre a pré-visualização do talão, no formato
- * dos restaurantes (n.º, hora de entrega em destaque, cliente, itens, totais, pagamento, notas).
+ * dos restaurantes (código do pedido — nunca o n.º sequencial —, hora de entrega em destaque, cliente, itens, totais, pagamento, notas).
  * Papel, escolhido aqui e guardado neste aparelho:
  *  - "Folha A4 cortada ao meio": 2 vias lado a lado (cada uma com 10,5 cm de largura);
  *    corta-se a folha ao meio na linha tracejada e fica um talão para a cozinha e outro para a entrega.
@@ -88,7 +88,7 @@ function talaoHtml(p, papel, via) {
     <p class="t-centro t-loja">${esc(CONFIG.nome)}</p>
     <p class="t-centro t-peq">sakuraesalsushi.pt · ${esc(CONFIG.telefoneVisivel)}</p>
     <div class="t-sep"></div>
-    <p class="t-num">N.º ${p.number}${p.public_code ? ` <small>· ${esc(p.public_code)}</small>` : ""}</p>
+    <p class="t-num">${p.public_code ? "Pedido " + esc(p.public_code) : "Pedido"}</p>
     <p class="t-peq">Recebido ${esc(fmtData(p.created_at))}${origem}</p>
     <p class="t-caixa">${entrega}</p>
     <p class="t-titulo">CLIENTE</p>
@@ -129,7 +129,7 @@ function vImprimir() {
   const vias = [1, 2].map(n => `<button type="button" data-a="imp-vias" data-n="${n}" aria-pressed="${n === pref.vias}">${n === 1 ? "1 via" : "2 vias (cozinha e entrega)"}</button>`).join("");
   const largura = pref.papel === "t58" ? "48mm" : pref.papel === "t80" ? "72mm" : "105mm";
   const notaA4 = pref.papel === "a4" ? (pref.vias === 2 ? IMP_PAPEIS.a4.nota : "Sai 1 talão na metade esquerda da folha.") : IMP_PAPEIS[pref.papel].nota;
-  return { titulo: `Imprimir N.º ${p.number}`,
+  return { titulo: `Imprimir pedido ${p.public_code || ""}`.trim(),
     corpo: voltar + `<div class="grupo"><h3>Papel</h3><div class="filtros">${papeis}</div><p class="nota" style="margin:0">${notaA4}</p>
       <h3 style="margin-top:1rem">Vias</h3><div class="filtros">${vias}</div></div>
       <p class="nota">Pré-visualização (1 via, tamanho real aproximado):</p>

@@ -96,7 +96,7 @@ function vAcompanhar() {
   if (!o) return { titulo: "Acompanhar pedido", corpo: `<div class="rasto-topo" role="status"><p>${seguir.falha ? "Não foi possível consultar o pedido. Verifique a ligação à internet." : seguir.visto ? "Não encontrámos este pedido." : "A procurar o seu pedido…"}</p></div>
     <div class="pilha">${seguir.visto || seguir.falha ? `<button type="button" class="btn btn-bloco" data-a="rasto-atualizar">Tentar de novo</button>` : ""}${zap}${voltar}</div>` };
   const hora = new Date(ultimaConsulta).toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
-  return { titulo: "Pedido " + (o.code || o.number),
+  return { titulo: "Pedido " + (o.code || ""),
     corpo: `<div class="rasto-topo" role="status" aria-live="polite"><p class="grande">${ESTADOS[o.status]}</p><p>${FRASE[o.status]}</p>${o.status === "cancelled" || o.status === "delivered" ? "" : `<p>${esc(textoEntrega(o))}</p>`}</div>
       ${o.status === "cancelled" ? "" : `<div class="grupo">${passosHtml(o.status)}</div>`}
       <p class="nota" style="text-align:center;margin:0 0 1rem">${emCurso(o.id) ? "Esta página atualiza-se sozinha. " : ""}Visto às ${hora}.${seguir.falha ? " Sem ligação, a tentar de novo." : ""}</p>

@@ -178,7 +178,7 @@ Object.assign(ACOES, {
 /** Mensagem de WhatsApp com o que mudou e o total novo. */
 function edMensagem(p, c) {
   const d = String(p.customer_phone).replace(/\D/g, ""), tel = d.length === 9 ? "351" + d : d;
-  const msg = `Olá ${String(p.customer_name).split(" ")[0]}, atualizámos o seu pedido ${p.public_code || p.number}: ${c.summary}. Total novo: ${eur(+c.new_total)}. ${CONFIG.nome}`;
+  const msg = `Olá ${String(p.customer_name).split(" ")[0]}, atualizámos o seu pedido ${p.public_code || ""}: ${c.summary}. Total novo: ${eur(+c.new_total)}. ${CONFIG.nome}`;
   return `https://wa.me/${tel}?text=${encodeURIComponent(msg)}`;
 }
 
