@@ -1,17 +1,17 @@
 /* ---------- Natal: flocos de neve (cristais) a cair e logótipo com touca (pedido do Fabricio a 03/12/2026) ----------
- * Liga-se sozinho de 1 de dezembro a 6 de janeiro (Dia de Reis) e desliga-se depois, sem mexer em nada.
+ * Liga-se sozinho de 1 a 25 de dezembro e desliga-se depois, sem mexer em nada (até 26/12/2026 ia até 6 de janeiro).
  * Enquanto está ligado, as pétalas da abertura ficam escondidas (só neve).
  * A neve fica por cima do conteúdo mas por baixo do topo, do carrinho, do checkout e da gestão (z-index 10),
  * não apanha toques e não aparece a quem pediu menos animações no telemóvel.
  */
 const NATAL_INICIO = "12-01";   // mês-dia
-const NATAL_FIM = "01-06";      // mês-dia (inclusive)
+const NATAL_FIM = "12-25";      // mês-dia (inclusive, no mesmo ano)
 const NATAL_LOGO_TOPO = "img/logo-simbolo-natal.png";
 const NATAL_LOGO_ABERTURA = "img/logo-completo-natal.webp";
 
 function emNatal(d = new Date()) {
   const md = String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-  return md >= NATAL_INICIO || md <= NATAL_FIM;
+  return md >= NATAL_INICIO && md <= NATAL_FIM;
 }
 
 /** Troca os dois logótipos pelos de Natal (topo e círculo da abertura). */
